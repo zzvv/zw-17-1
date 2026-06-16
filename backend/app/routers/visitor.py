@@ -41,10 +41,18 @@ def approve_visitor(vid: int, data: VisitorApprove, db: Session = Depends(get_db
 def checkin_visitor(vid: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     v = db.query(Visitor).filter(Visitor.id == vid).first()
     if not v: raise HTTPException(status_code=404, detail="访客记录不存在")
+    if current_user.role == "owner":
+        require_owner_house_access(v.house_id, current_user, db)
+    elif current_user.role not in ["admin", "manager", "staff"]:
+        raise HTTPException(status_code=403, detail="无权操作")
     v.status = "checked_in"; v.checked_in_at = datetime.now(); db.commit(); return {"message": "已签到"}
 
 @router.post("/{vid}/checkout")
 def checkout_visitor(vid: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     v = db.query(Visitor).filter(Visitor.id == vid).first()
     if not v: raise HTTPException(status_code=404, detail="访客记录不存在")
+    if current_user.role == "owner":
+        require_owner_house_access(v.house_id, current_user, db)
+    elif current_user.role not in ["admin", "manager", "staff"]:
+        raise HTTPException(status_code=403, detail="无权操作")
     v.status = "checked_out"; v.checked_out_at = datetime.now(); db.commit(); return {"message": "已签离"}
