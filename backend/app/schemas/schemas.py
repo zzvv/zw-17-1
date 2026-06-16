@@ -273,3 +273,53 @@ class DashboardOut(BaseModel):
     bill_stats: List[BillStats]
     recent_repairs: List[RepairOrderOut]
     announcements: List[AnnouncementOut]
+
+class UserHouseOut(BaseModel):
+    id: int
+    user_id: int
+    house_id: int
+    relation_type: str
+    is_primary: bool
+    created_at: datetime
+    house: Optional[HouseOut] = None
+
+    class Config:
+        from_attributes = True
+
+class UserHouseBind(BaseModel):
+    user_id: int
+    house_id: int
+    relation_type: str = "owner"
+    is_primary: bool = False
+
+class OwnerHouseOut(BaseModel):
+    house_id: int
+    community_id: int
+    building_id: int
+    unit_no: str
+    floor: int
+    room_no: str
+    area_sqm: Decimal
+    community_name: str
+    building_name: str
+
+    class Config:
+        from_attributes = True
+
+class OwnerDashboardStats(BaseModel):
+    total_houses: int
+    unpaid_bills: int
+    unpaid_amount: Decimal
+    pending_repairs: int
+    pending_visitors: int
+
+class OwnerDashboardOut(BaseModel):
+    stats: OwnerDashboardStats
+    houses: List[OwnerHouseOut]
+    unpaid_bills_list: List[BillOut]
+    recent_repairs: List[RepairOrderOut]
+    announcements: List[AnnouncementOut]
+
+class VisitorApprove(BaseModel):
+    approved: bool
+    remark: Optional[str] = None

@@ -7,6 +7,10 @@ export const useUserStore = defineStore('user', () => {
 
   const isLoggedIn = computed(() => !!token.value)
   const isAdmin = computed(() => userInfo.value?.role === 'admin')
+  const isOwner = computed(() => userInfo.value?.role === 'owner')
+  const isManager = computed(() => userInfo.value?.role === 'manager')
+  const isStaff = computed(() => userInfo.value?.role === 'staff')
+  const isManagement = computed(() => ['admin', 'manager', 'staff'].includes(userInfo.value?.role))
 
   function setToken(t) {
     token.value = t
@@ -23,5 +27,5 @@ export const useUserStore = defineStore('user', () => {
     localStorage.removeItem('token')
   }
 
-  return { token, userInfo, isLoggedIn, isAdmin, setToken, setUser, logout }
+  return { token, userInfo, isLoggedIn, isAdmin, isOwner, isManager, isStaff, isManagement, setToken, setUser, logout }
 })

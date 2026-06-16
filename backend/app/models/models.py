@@ -38,6 +38,7 @@ class User(Base):
     role = Column(Enum(UserRole), default=UserRole.STAFF)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, server_default=func.now())
+    house_bindings = relationship("UserHouse", back_populates="user", cascade="all, delete-orphan")
 
 class Community(Base):
     __tablename__ = "communities"
@@ -79,6 +80,7 @@ class House(Base):
     created_at = Column(DateTime, server_default=func.now())
     building = relationship("Building", back_populates="houses")
     community = relationship("Community")
+    user_bindings = relationship("UserHouse", back_populates="house", cascade="all, delete-orphan")
 
 class FeeItem(Base):
     __tablename__ = "fee_items"
@@ -164,3 +166,14 @@ class Visitor(Base):
     created_at = Column(DateTime, server_default=func.now())
     community = relationship("Community")
     house = relationship("House")
+
+class UserHouse(Base):
+    __tablename__ = "user_houses"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    house_id = Column(Integer, ForeignKey("houses.id"), nullable=False)
+    relation_type = Column(String(20), default="owner")
+    is_primary = Column(Boolean, default=False)
+    created_at = Column(DateTime, server_default=func.now())
+    user = relationship("User", back_populates="house_bindings")
+    house = relationship("House", back_populates="user_bindings")

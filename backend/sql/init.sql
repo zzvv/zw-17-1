@@ -136,6 +136,18 @@ CREATE TABLE IF NOT EXISTS visitors (
     FOREIGN KEY (house_id) REFERENCES houses(id)
 );
 
+CREATE TABLE IF NOT EXISTS user_houses (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    house_id INT NOT NULL,
+    relation_type ENUM('owner','tenant','family') DEFAULT 'owner',
+    is_primary BOOLEAN DEFAULT FALSE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_user_house (user_id, house_id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (house_id) REFERENCES houses(id)
+);
+
 INSERT INTO users (username, password_hash, real_name, phone, role) VALUES
 ('admin', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.VTtYA.qGZvKG6G', '系统管理员', '13800138000', 'admin'),
 ('manager1', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.VTtYA.qGZvKG6G', '物业经理', '13800138001', 'manager'),
@@ -190,3 +202,15 @@ INSERT INTO visitors (community_id, house_id, visitor_name, visitor_phone, visit
 (1, 1, '张小明', '13800139001', '2024-06-08 14:00:00', '探亲', 'approved'),
 (1, 2, '李小红', '13800139002', '2024-06-08 16:00:00', '送货', 'pending'),
 (2, 6, '王师傅', '13800139003', '2024-06-08 10:00:00', '维修', 'checked_in');
+
+INSERT INTO users (username, password_hash, real_name, phone, role) VALUES
+('zhangsan', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.VTtYA.qGZvKG6G', '张三', '13900000001', 'owner'),
+('lisi', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.VTtYA.qGZvKG6G', '李四', '13900000002', 'owner'),
+('wangwu', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.VTtYA.qGZvKG6G', '王五', '13900000003', 'owner'),
+('sunba', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.VTtYA.qGZvKG6G', '孙八', '13900000006', 'owner');
+
+INSERT INTO user_houses (user_id, house_id, relation_type, is_primary) VALUES
+(4, 1, 'owner', TRUE),
+(5, 2, 'owner', TRUE),
+(6, 3, 'owner', TRUE),
+(7, 6, 'owner', TRUE);

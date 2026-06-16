@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from typing import List, Tuple
 from app.core.database import get_db
 from app.core.security import verify_password, create_access_token, decode_token
-from app.models.models import User
+from app.models.models import User, UserHouse, House
 from app.schemas.schemas import Token, UserOut
 
 router = APIRouter()
@@ -27,6 +28,36 @@ def require_role(*roles: str):
             raise HTTPException(status_code=403, detail="权限不足")
         return user
     return Depends(checker)
+
+def get_owner_house_ids(user: User, db: Session) -> List[int]:
+    if user.role != "owner":
+        return []
+    bindings = db.query(UserHouse).filter(UserHouse.user_id == user.id).all()
+    return [b.house_id for b in bindings]
+
+def get_owner_community_ids(user: User, db: Session) -> List[int]:
+    if user.role != "owner":
+        return []
+    house_ids = get_owner_house_ids(user, db)
+    if not house_ids:
+        return []
+    houses = db.query(House).filter(House.id.in_(house_ids)).all()
+    return list(set([h.community_id for h in houses]))
+
+def get_owner_houses_and_communities(user: User, db: Session) -> Tuple[List[int], List[int]]:
+    house_ids = get_owner_house_ids(user, db)
+    community_ids = get_owner_community_ids(user, db)
+    return house_ids, community_ids
+
+def require_owner_house_access(house_id: int, user: User, db: Session):
+    if user.role in ["admin", "manager", "staff"]:
+        return True
+    if user.role == "owner":
+        house_ids = get_owner_house_ids(user, db)
+        if house_id not in house_ids:
+            raise HTTPException(status_code=403, detail="无权访问该房屋数据")
+        return True
+    raise HTTPException(status_code=403, detail="权限不足")
 
 @router.post("/login", response_model=Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
